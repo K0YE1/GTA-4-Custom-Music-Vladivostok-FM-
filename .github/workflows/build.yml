@@ -13,7 +13,7 @@ jobs:
           install: mingw-w64-i686-gcc
       - name: Compile ASI
         shell: msys2 {0}
-        run: g++ -shared -m32 -std=c++17 -O2 -static -o VladivostokCustom.asi main.cpp -lwinmm -lpsapi
+        run: g++ -shared -m32 -std=c++17 -O2 -static -static-libgcc -static-libstdc++ -o VladivostokCustom.asi main.cpp -lwinmm -lpsapi -Wl,-Bstatic -lwinpthread -Wl,-Bdynamic
       - uses: actions/upload-artifact@v4
         with:
           name: VladivostokCustom
