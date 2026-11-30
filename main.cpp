@@ -17,8 +17,8 @@ bool isPlaying = false;
 bool isPaused = false;
 bool manualMode = false;
 
-// Индекс VLADIVOSTOK FM (обычно 11 в 1.0.8.0)
-int VLADIVOSTOK_ID = 11;
+// Индекс VLADIVOSTOK FM в GTA IV (11 = Vladivostok FM)
+const int VLADIVOSTOK_ID = 11;
 
 fs::path GetGameDir() {
     wchar_t exePath[MAX_PATH];
@@ -103,7 +103,7 @@ void ResumeTrack() {
 
 bool IsTrackFinished() {
     if (!isPlaying || isPaused) return false;
-    wchar_t status = { 0 };
+    wchar_t status[128] = { 0 };
     mciSendStringW(L"status custom_vladivostok mode", status, 128, NULL);
     return (std::wstring(status) == L"stopped");
 }
@@ -135,7 +135,6 @@ uintptr_t FindPattern(const uint8_t* pattern, const char* mask) {
 }
 
 DWORD WINAPI MainThread(LPVOID lpParam) {
-    // Очищаем старый лог
     std::ofstream clearLog(GetGameDir() / "VladivostokLog.txt", std::ios::trunc);
     clearLog.close();
 
@@ -143,10 +142,6 @@ DWORD WINAPI MainThread(LPVOID lpParam) {
     Sleep(4000);
     LoadPlaylist();
 
-    uintptr_t baseAddr = reinterpret_cast<uintptr_t>(GetModuleHandleW(NULL));
-
-    // Пробуем найти адрес текущей радиостанции в 1.0.8.0 (сигнатура GET_PLAYER_RADIO_STATION_INDEX)
-    // В 1.0.8.0: A1 ?? ?? ?? ?? 83 F8 FF 74 06 ... или B8 FF FF FF FF C3
     const uint8_t sig1080[] = { 0x83, 0x3D, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x75, 0x06, 0xB8, 0xFF, 0xFF, 0xFF, 0xFF };
     const char* mask1080 = "xx????xxxxxxxx";
 
@@ -164,7 +159,7 @@ DWORD WINAPI MainThread(LPVOID lpParam) {
     bool wasVladivostokActive = false;
 
     while (true) {
-        // F6 — принудительно включить/выключить радио в любой момент
+        // F6 — принудительно включить/выключить радио вручную
         if (GetAsyncKeyState(VK_F6) & 1) {
             manualMode = !manualMode;
             WriteLog("Manual mode toggled: " + std::to_string(manualMode));
