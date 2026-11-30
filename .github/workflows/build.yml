@@ -5,7 +5,14 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Setup 32-bit MinGW
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW32
+          update: false
+          install: mingw-w64-i686-gcc
       - name: Compile ASI
+        shell: msys2 {0}
         run: g++ -shared -m32 -std=c++17 -O2 -static -o VladivostokCustom.asi main.cpp -lwinmm -lpsapi
       - uses: actions/upload-artifact@v4
         with:
