@@ -1,0 +1,13 @@
+name: Build ASI
+on: [push]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile ASI
+        run: g++ -shared -m32 -std=c++17 -O2 -static -o VladivostokCustom.asi main.cpp -lwinmm -lpsapi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VladivostokCustom
+          path: VladivostokCustom.asi
